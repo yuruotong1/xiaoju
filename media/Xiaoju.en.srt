@@ -1,0 +1,71 @@
+﻿1
+00:00:00,230 --> 00:00:02,640
+Wait, why did we push back the Atlas launch?
+
+2
+00:00:03,020 --> 00:00:05,290
+What if you could just ask your work history?
+
+3
+00:00:05,840 --> 00:00:07,680
+Tell Xiaoju what to follow.
+
+4
+00:00:07,710 --> 00:00:09,700
+Let’s try Project Atlas.
+
+5
+00:00:10,160 --> 00:00:11,640
+Turn on screen capture.
+
+6
+00:00:11,820 --> 00:00:15,070
+As you work, it saves snapshots on your computer.
+
+7
+00:00:15,540 --> 00:00:16,840
+It skips duplicates
+
+8
+00:00:16,840 --> 00:00:19,210
+and groups related moments by project.
+
+9
+00:00:19,760 --> 00:00:20,840
+Here’s what changed.
+
+10
+00:00:20,890 --> 00:00:24,070
+Launch moved from June 5 to June 12.
+
+11
+00:00:24,670 --> 00:00:26,870
+Want to know why? Just ask.
+
+12
+00:00:27,370 --> 00:00:29,420
+Mobile checkout failed in testing.
+
+13
+00:00:29,470 --> 00:00:31,540
+The team needed time to retest.
+
+14
+00:00:32,060 --> 00:00:33,230
+Okay, who’s on it?
+
+15
+00:00:33,580 --> 00:00:36,490
+Maya. She’ll retest by June 10.
+
+16
+00:00:36,980 --> 00:00:39,540
+One click takes you back to the exact note.
+
+17
+00:00:40,570 --> 00:00:41,430
+Xiaoju.
+
+18
+00:00:41,660 --> 00:00:44,460
+See what changed. Ask why.

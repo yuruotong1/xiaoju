@@ -1,0 +1,159 @@
+﻿<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  TextElement.FontFamily="Microsoft YaHei UI" TextElement.Foreground="#302F2A" TextElement.FontSize="14" TextOptions.TextFormattingMode="Display" Background="White">
+  <Grid.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="#F4F4F1"/>
+      <Setter Property="Foreground" Value="#36342F"/>
+      <Setter Property="Padding" Value="14,9"/>
+      <Setter Property="Margin" Value="2,0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value><ControlTemplate TargetType="Button">
+          <Border Name="B" Background="{TemplateBinding Background}" CornerRadius="9" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Opacity" Value=".78"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="B" Property="Opacity" Value=".58"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value=".48"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="TextBox">
+      <Setter Property="Padding" Value="9,7"/><Setter Property="BorderBrush" Value="#E4E3DD"/>
+      <Setter Property="Background" Value="#FCFCFA"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="Label" TargetType="TextBlock">
+      <Setter Property="Margin" Value="0,14,0,6"/><Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+  </Grid.Resources>
+  <Grid Name="Archive" Visibility="Collapsed">
+  <Grid.ColumnDefinitions><ColumnDefinition Width="325"/><ColumnDefinition/></Grid.ColumnDefinitions>
+  <Border Background="#F7F7F3" BorderBrush="#ECEAE4" BorderThickness="0,0,1,0" Padding="15,20,13,13">
+    <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <StackPanel>
+        <Grid Margin="7,0,4,18">
+          <StackPanel Orientation="Horizontal">
+            <Canvas Width="35" Height="32">
+              <Ellipse Fill="#F89926" Width="27" Height="25" Canvas.Top="7" Canvas.Left="1"/>
+              <Path Data="M14,9 Q16,-1 28,1 Q26,11 14,9" Fill="#5C964B"/>
+              <Path Data="M8,18 V20 M20,18 V20 M11,23 Q14,26 17,23" Stroke="#63361D" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+            </Canvas>
+            <Button Name="BackHome" Content="返回" FontSize="15" Padding="6,4"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Name="ModelSettings" Content="大模型设置" Background="White" Padding="8,6" FontSize="13"/>
+            <Button Name="Refresh" Content="刷新" Background="White" Padding="8,6" FontSize="13"/>
+          </StackPanel>
+        </Grid>
+        <Grid>
+          <TextBox Name="Search" Background="White" TextWrapping="NoWrap" Height="37" Padding="9,5"/>
+          <TextBlock Name="SearchTip" IsHitTestVisible="False" Margin="12,0" Foreground="#88877E" Text="搜索事项、文件或待办" VerticalAlignment="Center"/>
+        </Grid>
+        <Grid Margin="0,10,0,14">
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <ComboBox Name="View" SelectedIndex="0" Padding="8,5">
+            <ComboBoxItem>重点事项</ComboBoxItem><ComboBoxItem>全部线索</ComboBoxItem><ComboBoxItem>有待办</ComboBoxItem><ComboBoxItem>已归档</ComboBoxItem><ComboBoxItem>摘录与文件</ComboBoxItem>
+          </ComboBox>
+          <ComboBox Name="Period" Grid.Column="2" SelectedIndex="0" Padding="8,5">
+            <ComboBoxItem>全部时间</ComboBoxItem><ComboBoxItem>最近 7 天</ComboBoxItem><ComboBoxItem>最近 14 天</ComboBoxItem><ComboBoxItem>最近 30 天</ComboBoxItem>
+          </ComboBox>
+        </Grid>
+      </StackPanel>
+      <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Name="List"/>
+      </ScrollViewer>
+      <TextBlock Grid.Row="2" Name="Totals" Foreground="#7B766D" FontSize="12" Margin="4,8,0,0" TextWrapping="Wrap"/>
+    </Grid>
+  </Border>
+  <Grid Grid.Column="1" Margin="28,22,28,18">
+    <Grid Name="Detail">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <DockPanel Margin="0,0,0,15">
+        <Button DockPanel.Dock="Right" Name="More" Content="更多" Padding="12,7"/>
+        <Button DockPanel.Dock="Right" Name="Copy" Content="复制记录" Padding="12,7"/>
+        <TextBlock Name="DetailTitle" Foreground="#836B52" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      </DockPanel>
+      <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Name="Scroll">
+        <StackPanel Margin="0,0,10,12">
+          <TextBox Name="TopicName" Background="Transparent" BorderThickness="0" Padding="0" FontSize="23" FontWeight="Bold" ToolTip="点击修改事项名称"/>
+          <TextBlock Name="Subtitle" Foreground="#7E786D" FontSize="13" Margin="0,7,0,14" TextWrapping="Wrap"/>
+          <TextBlock Name="Explanation" FontSize="16" TextWrapping="Wrap" LineHeight="26" Margin="0,0,0,18"/>
+          <Border Background="#FFF5E7" CornerRadius="11" Padding="14,11">
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Name="Ai" Content="用 AI 梳理" Background="#FFE1B2" Foreground="#72340D" FontWeight="SemiBold"/>
+              <TextBlock Name="AiTip" FontSize="12" Foreground="#805026" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0" Text="按需读取相关材料，生成可核对的草稿。"/>
+            </DockPanel>
+          </Border>
+          <Expander Name="Editor" Header="补充进展、决定和待办" Margin="0,20,0,0" FontSize="15">
+          <StackPanel TextElement.FontSize="14">
+          <TextBlock Text="进展" Style="{StaticResource Label}"/>
+          <TextBox Name="Progress" MinHeight="68" MaxHeight="180" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" AcceptsReturn="True"/>
+          <TextBlock Text="已确认的决定" Style="{StaticResource Label}"/>
+          <TextBox Name="Decision" MinHeight="40" MaxHeight="140" VerticalScrollBarVisibility="Auto" AcceptsReturn="True"/>
+          <TextBlock Text="下一步" Style="{StaticResource Label}"/>
+          <TextBox Name="Next" MinHeight="40" MaxHeight="140" VerticalScrollBarVisibility="Auto" AcceptsReturn="True"/>
+          </StackPanel>
+          </Expander>
+          <DockPanel Margin="0,24,0,10">
+            <TextBlock Name="SourceCount" DockPanel.Dock="Right" FontSize="12" Foreground="#7B766D" VerticalAlignment="Center"/>
+            <TextBlock Text="原始材料" FontSize="17" FontWeight="Bold"/>
+          </DockPanel>
+          <StackPanel Name="Sources"/>
+          <Button Name="MoreSources" Content="查看更多材料" HorizontalAlignment="Center" Margin="0,9"/>
+        </StackPanel>
+      </ScrollViewer>
+      <DockPanel Grid.Row="2" Margin="0,14,0,0">
+        <Button Name="Save" DockPanel.Dock="Right" Content="保存记录" Background="#254B40" Foreground="White" FontWeight="SemiBold"/>
+        <CheckBox Name="Done" VerticalAlignment="Center" Content="已办结" Margin="0,0,12,0"/>
+        <TextBlock Name="Status" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12" Foreground="#756D60"/>
+      </DockPanel>
+    </Grid>
+    <ScrollViewer Name="Empty" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="10,34,14,18">
+      <TextBlock Name="EmptyTitle" Text="正在读取工作片段…" FontSize="25" FontWeight="Bold" TextWrapping="Wrap"/>
+      <TextBlock Name="EmptyTip" Foreground="#706E64" LineHeight="24" TextWrapping="Wrap" Margin="0,10,0,0"/>
+      <StackPanel Name="Recent" Margin="0,22,0,0"/>
+    </StackPanel>
+    </ScrollViewer>
+  </Grid>
+  </Grid>
+  <Border Name="Home" Background="White">
+    <Grid MaxWidth="730" Margin="35,38,35,25">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <DockPanel Margin="0,0,0,20">
+        <Button DockPanel.Dock="Right" Name="HomeSettings" Content="大模型设置" Background="#EFF4EF" Foreground="#27503E" VerticalAlignment="Center"/>
+        <StackPanel>
+          <TextBlock Text="工作记忆" FontSize="30" FontWeight="Bold" Foreground="#193D32"/>
+          <TextBlock Name="ModelState" Margin="0,8,0,0" Foreground="#6A786E" TextWrapping="Wrap"/>
+        </StackPanel>
+      </DockPanel>
+      <ScrollViewer Name="HomeScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="0,0,8,0">
+          <StackPanel Name="Prepared"/>
+          <StackPanel Name="Highlights"/>
+        </StackPanel>
+      </ScrollViewer>
+      <StackPanel Grid.Row="2" Orientation="Horizontal">
+        <Button Name="Projects" Content="项目记忆  →" Foreground="White" Background="#20573F" Padding="17,10" Margin="0,0,16,0"/>
+        <Button Name="AllRecords" Content="全部记录  →" Foreground="#28543E" Background="White" Padding="0,12"/>
+      </StackPanel>
+    </Grid>
+  </Border>
+  <Border Name="ProjectView" Background="White" Visibility="Collapsed">
+    <DockPanel MaxWidth="740" Margin="30,25,30,20">
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+        <Button Name="ProjectBack" DockPanel.Dock="Left" Content="‹  返回" Margin="0,0,16,0"/>
+        <StackPanel DockPanel.Dock="Right" Name="ProjectTools" Orientation="Horizontal"/>
+        <TextBlock Name="ProjectTitle" FontWeight="Bold" FontSize="23" Foreground="#193D32" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+      </DockPanel>
+      <TextBlock Name="ProjectStatus" DockPanel.Dock="Bottom" Foreground="#5E7269" FontSize="13" TextWrapping="Wrap" Margin="0,13,0,0"/>
+      <ScrollViewer Name="ProjectScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Name="ProjectBody" Margin="0,0,10,0"/>
+      </ScrollViewer>
+    </DockPanel>
+  </Border>
+</Grid>

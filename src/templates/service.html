@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拾进 · 模板库</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f4;color:#162f26;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:960px;margin:auto;padding:34px 24px 70px}
+header,nav,.line,.title,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,.title,footer{justify-content:space-between}header strong{font-size:23px}
+a{color:#345545;text-decoration:none}a:hover{text-decoration:underline}
+nav,small{font-size:14px;color:#607166}
+.title{margin:52px 0 24px}h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,6vw,58px);line-height:1.25;letter-spacing:-.05em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{padding:10px 17px;border:1px solid #d4dfd6;background:white;cursor:pointer;border-radius:10px;font-weight:550}
+.primary{background:#204c39;color:white;border-color:#204c39}button:hover{filter:brightness(.94)}button:disabled{opacity:.6}
+#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+article{background:white;border:1px solid #dfe5dc;border-radius:18px;padding:23px;display:flex;flex-direction:column;gap:16px;overflow-wrap:anywhere}
+article h2{font-size:24px;line-height:1.3;flex:1}article p{color:#4b6054;font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+article small{display:block;margin-bottom:4px}article footer{margin-top:auto;padding-top:5px}
+.badge{background:#edf3ed;color:#35614c;padding:4px 9px;border-radius:7px;font-size:13px;font-weight:600}
+.docx{background:#edf3ff;color:#315c9e}.xlsx{background:#e3f5eb;color:#196646}
+pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f7f4;border-radius:10px;padding:12px 14px;margin:0;max-height:136px;overflow:auto;font-size:14px}
+dialog{width:min(620px,95vw);max-height:94vh;border:0;color:inherit;border-radius:18px;padding:25px}dialog::backdrop{background:#112b2266}
+label{display:block;margin:15px 0 6px;font-weight:550}
+input:not([type=checkbox]),select,textarea{width:100%;padding:10px 12px;border:1px solid #cbd6cc;border-radius:9px;background:white;min-width:0}
+textarea{resize:vertical;min-height:110px;display:block}#layout{min-height:155px}
+#form .line{margin-top:20px}#error{color:#9b382d}#current{display:block;margin:8px 0;overflow-wrap:anywhere}
+#feedback:not(:empty){position:fixed;bottom:25px;left:50%;transform:translateX(-50%);padding:10px 18px;color:white;background:#203d32;border-radius:12px;max-width:92vw}
+@media(max-width:680px){main{padding:22px 16px}#cards{grid-template-columns:1fr}nav{gap:10px}.title{margin:30px 0 18px}article{padding:18px}button{padding:9px 13px}}
+</style>
+<main><header><strong>拾进</strong><nav><a href="/work">检索资料</a><a href="/work?tab=chat">微信聊天</a><a href="http://127.0.0.1:8765/#settings">数据源</a></nav></header>
+<div class="title"><h1>模板库</h1><button class="primary" id="create">＋ 新建模板</button></div>
+<div id="cards">正在读取模板…</div><div id="feedback" role="status"></div></main>
+<dialog id="editor"><form id="form">
+<h2 id="heading">新建模板</h2>
+<label for="name">模板名称</label><input id="name" required maxlength="80" placeholder="例如，项目周报">
+<label for="body">文字要求</label><textarea id="body" required maxlength="30000" placeholder="写给谁看、统计周期、重点内容、语气和篇幅"></textarea>
+<label for="kind">格式样式</label><select id="kind"><option value="text">文字样例</option><option value="docx">Word 文档（.docx）</option><option value="xlsx">Excel 工作簿（.xlsx）</option></select>
+<div id="sample"><label for="layout">文字样例</label><textarea id="layout" maxlength="30000" placeholder="在这里粘贴范文，保留标题、段落、编号和换行"></textarea></div>
+<div id="upload" hidden><a id="current"></a><label for="file">上传模板原件</label><input id="file" type="file"><small>单个文件最多 25 MB，保存在本机。</small></div>
+<label><input type="checkbox" id="preferred"> 设为默认模板</label>
+<div class="line"><button type="submit" class="primary">保存</button><button id="saveAs" type="submit">另存为</button><button id="cancel" type="button">取消</button></div>
+<small id="error" role="alert"></small></form></dialog>
+<dialog id="fallback"><h2>复制给 AI</h2><textarea readonly id="prompt"></textarea><button onclick="this.closest('dialog').close()">关闭</button></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const formats={text:'文字',docx:'Word · DOCX',xlsx:'Excel · XLSX'};
+let editing=null,timer;
+function notify(text){
+  clearTimeout(timer);$('feedback').textContent=text;
+  timer=setTimeout(()=>$('feedback').textContent='',3500);
+}
+async function copyTemplate(t){
+  const prompt=[
+    '请按拾进模板「'+t.name+'」生成工作记录。使用本机 MCP http://127.0.0.1:8766/mcp 或通过 GET http://127.0.0.1:8766/api 查看接口。',
+    '先按我的要求确定统计周期。需要查询模板默认时间时调用 get_template(template_id='+t.id+')，仍不明确时先问我。把相对日期换算成含首尾的 YYYY-MM-DD。',
+    '生成前先调用 prepare_report(start=开始日期,end=结束日期,template_id='+t.id+') 更新数据。若指定来源，附加 origins 字符串数组，例如 ["微信","PLAUD"]，否则省略。HTTP 方式向 http://127.0.0.1:8766/api/prepare_report POST 同名 JSON 参数。',
+    '用返回的 job_id 调用 report_page，HTTP 方式为 GET http://127.0.0.1:8766/api/report_page?job_id=任务编号。queued 或 running 时按 retry_after_seconds 等待再查，复用同一编号。ready 或 partial 后读取第一页的 template、results、warnings 和 items，按 next 参数翻页到结束。partial 时标明失败来源与缓存限制，failed 时报告失败。',
+    '若为 text，遵循 layout 的结构与排版。若为 docx 或 xlsx，通过 file_url 下载原件或用 read_template_file 逐块读取，在副本中填写，保留版式、表格、公式和样式，交付相同格式的文件。模板示例仅供格式参考。',
+    '只使用指定范围的材料，用 read_material 核实正文，微信用 read_chat 查原文及上下文。按本次需求临时分类，合并重复事实，说明覆盖缺口，按模板的文字要求 body 和格式 kind 输出。'
+  ].join('\n');
+  try{await navigator.clipboard.writeText(prompt);notify('已复制「'+t.name+'」的调用说明')}
+  catch{$('prompt').value=prompt;$('fallback').showModal();$('prompt').select()}
+}
+function card(t){
+  const a=document.createElement('article');
+  a.innerHTML='<div class="line"><h2></h2><span></span></div><div><small>文字要求</small><p></p></div><div><small>格式样式</small><div class="style"></div></div><footer><button>编辑</button><button class="primary">复制给 AI</button></footer>';
+  a.querySelector('h2').textContent=t.name;
+  const badge=a.querySelector('span');
+  badge.className='badge '+t.kind;badge.textContent=formats[t.kind]+(t.preferred?' · 默认':'');
+  a.querySelector('p').textContent=t.body;
+  const example=document.createElement(t.kind==='text'?'pre':'a');
+  if(t.kind==='text')example.textContent=t.layout||'沿用文字要求，可编辑补充样例';
+  else{example.textContent='↓ '+t.filename;example.href=t.file_url}
+  a.querySelector('.style').append(example);
+  a.querySelector('button').onclick=()=>openEditor(t);
+  a.querySelector('.primary').onclick=()=>copyTemplate(t);
+  return a;
+}
+async function load(options){
+  const response=await fetch('/templates',options);
+  if(!response.headers.get('content-type')?.includes('json'))throw Error('读取模板失败，请重试');
+  const result=await response.json();
+  if(!response.ok)throw Error(result.error||'保存失败');
+  $('cards').replaceChildren(...result.templates.map(card));
+  return result.selected;
+}
+function formatFields(){
+  const kind=$('kind').value,text=kind==='text';
+  $('sample').hidden=!text;$('layout').required=text;
+  $('upload').hidden=text;$('file').accept='.'+kind;
+  const existing=!text&&editing?.kind===kind;
+  $('file').required=!text&&!existing;
+  $('current').textContent=existing?'已保存 · '+editing.filename:'';
+  if(existing)$('current').href=editing.file_url;
+  else $('current').removeAttribute('href');
+}
+function openEditor(t){
+  editing=t;$('form').reset();
+  $('heading').textContent=t?'编辑模板':'新建模板';
+  $('name').value=t?.name||'';$('body').value=t?.body||'';
+  $('kind').value=t?.kind||'text';$('layout').value=t?.layout||'';
+  $('preferred').checked=Boolean(t?.preferred);$('saveAs').hidden=!t;
+  $('error').textContent='';formatFields();$('editor').showModal();$('editor').scrollTop=0;
+}
+$('kind').onchange=()=>{$('file').value='';formatFields()};
+$('create').onclick=()=>openEditor(null);
+$('cancel').onclick=()=>$('editor').close();
+$('form').onsubmit=async e=>{
+  e.preventDefault();
+  const kind=$('kind').value,file=$('file').files[0];
+  const value={name:$('name').value,body:$('body').value,kind,layout:$('layout').value,preferred:$('preferred').checked};
+  if(editing){
+    value.revision=editing.revision;
+    if(e.submitter===$('saveAs'))value.source=editing.id;
+    else value.id=editing.id;
+  }
+  const form=new FormData();form.set('metadata',JSON.stringify(value));
+  if(kind!=='text'&&file){
+    if(file.size>25*1024*1024){$('error').textContent='文件超过 25 MB';return}
+    form.set('file',file);
+  }
+  const buttons=$('form').querySelectorAll('button');buttons.forEach(b=>b.disabled=true);
+  try{
+    await load({method:'POST',headers:{'X-Shijin':'1'},body:form});
+    $('editor').close();notify('已保存「'+value.name+'」');
+  }catch(error){$('error').textContent=error.message}
+  finally{buttons.forEach(b=>b.disabled=false)}
+};
+load().catch(e=>$('cards').textContent=e.message);
+</script></html>
