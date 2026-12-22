@@ -1,7 +1,0 @@
-Flask>=3,<4
-requests>=2.32,<3
-pypdf>=4
-python-docx>=1
-openpyxl>=3.1
-pywin32>=306
-mcp>=1.12,<2

@@ -1,63 +1,37 @@
-# Xiaoju · 小橘
+# 小橘 · Xiaoju for Mac
 
-**See what changed. Ask why.**
+一颗可拖动的桌面小橘子。打开就记录，退出就停止。它让你在本机保留工作画面，便于日后回看。
 
-I built Xiaoju because I could remember that a deadline moved, but often forgot why. It’s an early Windows desktop prototype that helps you retrace a project using notes, changes and other records you choose to keep.
+A local macOS desktop recorder. **Launching the app starts screen capture once permission is granted.** Click the orange and choose **退出小橘** to quit. The app uses no remote service.
 
-[![Xiaoju — watch the 45-second product concept](media/Xiaoju-wide-cover.png)](https://github.com/yuruotong1/xiaoju/raw/refs/heads/master/media/Xiaoju-wide.mp4)
+## 使用
 
-[Watch the 45-second demo](https://github.com/yuruotong1/xiaoju/raw/refs/heads/master/media/Xiaoju-wide.mp4) · [Vertical video](media/Xiaoju-portrait.mp4) · [English subtitles](media/Xiaoju.en.srt) · [中文使用说明](src/使用说明.md)
+1. 打开小橘，按 macOS 提示允许屏幕录制。小橘默认出现在屏幕右下角，按住拖动可以换位置。
+2. 红色 **REC** 表示记录模式已开启。单击或右键可查看状态、打开记录文件夹或退出。需要当前文件名时，可选「允许读取文件名…」，未授予辅助功能权限时该字段留空。
+3. 锁屏或休眠期间暂停采集，解锁或唤醒后自动继续。录屏权限失效、磁盘可用空间不足 2 GiB 或采集异常时显示提示，并定期重试。退出后不会自行启动。
 
-The video uses fictional data and an English concept interface. The current app is in Chinese. Chat shows the text excerpts it used. It cannot always reconstruct a decision or take you back to the exact screen shown in the film.
+## 本机数据
 
-## Try it on Windows
+小橘每 5 秒检查一次主屏，首张及明显变化的截图保存为 JPEG。有效采样点会写入 JSONL，包含时间、粗略活动分类、可读取的当前文档名、相对图片路径、是否新图和变化比例。类别由前台应用推断，多屏时前台文档与主屏画面可能不一致。
 
-Use 64-bit Windows 10 or 11 with Windows PowerShell, .NET Framework 4.8 and Python 3.10+ on your PATH. Clone this repository, then run these commands in PowerShell from the project folder.
+在访达中按 ⇧⌘G 输入 `~/Library/Application Support/XiaojuLocal/records`。图片与日志为本机明文，不自动清理。关闭应用后可以删除同一编号的日志和图片目录。**画面可能含密码、消息和私人材料，查看记录文件夹时仍会采集。处理敏感内容或展示他人信息前请退出。** 请只在本人拥有或获准记录的设备和场景使用。
 
-```powershell
-.\Start-Xiaoju.ps1
+## 构建与测试
+
+在 Apple 芯片 Mac 上使用 Python 3.12。建议安装 Xcode Command Line Tools。未配置开发工具时，构建脚本可在 arm64 上用随附的打包适配器处理依赖路径，适配器仅在固定的 PyInstaller 版本上测试。
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+zsh build.sh
+PYTHONPATH=src python tests/check_recorder.py
 ```
 
-The script builds the app locally. For later launches, open `src\拾进文件柜.exe`. If you already have a copy running, quit it first. The desktop app uses Python's standard library for project indexing. Its optional reporting service has separate dependencies.
+产物是 `dist/小橘.app`。打包不会打开应用。测试需要桌面会话，使用临时文件夹和模拟采集，不读取真实屏幕。若有可用的 Apple 代码签名身份，设置 `SIGN_IDENTITY` 后运行构建，尽量在更新时沿用同一身份和应用标识。
 
-1. Hover over the orange and choose **＋ 新建**. Give a project a distinctive name.
-2. Right-click and choose **开启持续记录** if you want screen recording. Check the clipboard option first. You can also drag in files or write in the **我的笔记** section of a project's Markdown file.
-3. Click a project to ask a question. Click the orange to ask across projects. Set up Ollama or a compatible chat API in **••• → 大模型设置**.
-4. Try asking “Why did the launch move?” and then “Who is following up?” Expand **查看参考记录** to check the evidence. Opening a file alone does not count as progress.
+## 更新后开关已开却没有 REC
 
-## What stays on your computer
+临时签名的构建更新后，系统可能仍按旧版签名检查权限。先完全退出再打开。若仍有问题，退出小橘，双击仓库中的「修复小橘录屏授权.command」，确认后重新授权。它只重置本用户对 `local.xiaoju.recorder` 的屏幕录制权限，不删除记录，也不会自动授予权限。正常启动无需执行修复。
 
-- When enabled, recording checks the primary screen every five seconds. It retains selected snapshots, reuses similar images and can resume after restart. Click **REC** to stop. Screen and clipboard records can contain sensitive information. Pause before handling private material.
-- The default cabinet is `%USERPROFILE%\Xiaoju`. Override it with `SHIJIN_CABINET` before launching. Settings are in `%LOCALAPPDATA%\Shijin`. Keep these folders outside the repository.
-- A remote model receives questions, recent conversation and relevant text excerpts. Project chat does not send original screenshots or documents. Automatic processing has separate settings. Check the provider and scope before enabling it.
-- Project conversations remain in memory while the chat window is open. Closing it clears the conversation. Saved project records remain on disk.
-
-## Optional local reporting service
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r src\requirements.txt
-.\.venv\Scripts\python.exe src\launch.py
-```
-
-The local dashboard uses port 8765. The template library and MCP endpoint use port 8766. Only connect trusted local clients. Connectors require your own accounts or exports. The WeChat importer reads compatible exported chat files. Credentials, databases and sample conversations are not bundled.
-
-## 中文简介
-
-小橘是我自己用的 Windows 工作记忆原型。给它一个关注方向，照常工作。过几天回来，悬停看项目进展，点击就能追问“为什么延期”“谁来跟进”，再展开摘录核对。
-
-下载源码后，在项目根目录运行 `.\Start-Xiaoju.ps1`。先在「大模型设置」配置自己的模型。需要自动记录时，右键小橘开启持续记录。屏幕和剪贴板可能包含隐私信息，操作敏感内容前请先暂停。
-
-## Tests
-
-```powershell
-python tests\test_project_memory.py
-.\src\BuildCabinet.ps1 -OutputPath "$PWD\tests\ChatCheck.exe" -TestSource "$PWD\tests\ChatCheck.cs" -TestMain ChatCheck
-.\tests\ChatCheck.exe
-```
-
-The default checks use synthetic examples and make no model requests. Running the chat test with `--live-model` instead also sends fictional test questions to the configured model.
-
-## License
-
-[MIT](LICENSE)
+本分支维护 macOS 记录器。历史版本可从 Git 提交记录查看。许可证见 [LICENSE](LICENSE)。
